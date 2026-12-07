@@ -157,6 +157,12 @@ jobs:
           git archive HEAD | tar -x -C "$DEPLOY_DIR"
           # No workflows on the deploy branch: it is output, not source.
           rm -rf "$DEPLOY_DIR/.github"
+          # The local-dev port (8502) must not reach Streamlit Cloud, which
+          # health-checks 8501 and won't boot an app set to another port.
+          sed -i '/^port *=/d' "$DEPLOY_DIR/.streamlit/config.toml"
+          if grep -q '^port *=' "$DEPLOY_DIR/.streamlit/config.toml"; then
+            echo "::error::server.port still set in the deploy config"; exit 1
+          fi
 
       - name: Add the tested FAISS index
         uses: actions/download-artifact@v4

@@ -67,22 +67,31 @@ routed knowing whether the athlete is already overreached, not from the words al
 
 ## Setup
 
-### 1. Clone and install
+### Quick start: one command, fully isolated
 
 ```bash
 git clone https://github.com/Ameya-J16/adaptive-coach.git
 cd adaptive-coach
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+cp .env.example .env        # then add OPENAI_API_KEY (Langfuse keys optional)
+./run.sh                    # → http://localhost:8502
 ```
 
-### 2. Configure environment variables
+`run.sh` keeps AdaptiveCoach separate from anything else on your machine:
+
+| | What it uses |
+|---|---|
+| Python | its own virtualenv in `.venv/`, reinstalled only when `requirements.txt` changes |
+| Port | **8502**, not Streamlit's shared default 8501; refuses to start if the port is taken (`PORT=8600 ./run.sh` to change) |
+| Config | only this project's `.env`. AdaptiveCoach variables exported in your shell (`LLM_PROVIDER`, `OPENAI_API_KEY`, `LANGFUSE_*`, ...) are dropped, so another project's settings can't switch its model or keys |
+| Files | `data/`, the search index `rag/faiss_index/` (built on first run) and the embedding-model cache `.cache/`, all inside this folder, wherever you launch from |
+
+### Manual setup
 
 ```bash
-cp .env.example .env
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env       # add your keys, e.g.:
 ```
-
-Edit `.env` and add your keys:
 
 ```env
 OPENAI_API_KEY=sk-...
@@ -93,27 +102,25 @@ LANGFUSE_HOST=https://cloud.langfuse.com
 
 > Langfuse is optional — the system degrades gracefully if keys are absent.
 
-### 3. Build the RAG index
-
 ```bash
-python -m rag.ingest
-# 44 papers + practitioner summary → 896 chunks → local embeddings → rag/faiss_index/
+python -m rag.ingest       # 44 papers + practitioner summary → 896 chunks → rag/faiss_index/
+streamlit run app.py       # → http://localhost:8502 (port set in .streamlit/config.toml)
 ```
 
-### 4. Run the website
+Without `run.sh`, variables already exported in your shell take precedence over
+`.env`.
 
-```bash
-streamlit run app.py
-```
+### The website
 
-Opens at http://localhost:8501 with five pages: **Home**, **Coach** (generate a
+Opens at **http://localhost:8502** (not Streamlit's default 8501, so it never
+clashes with another Streamlit app on your machine) with five pages: **Home**, **Coach** (generate a
 week, or tell the coach about a niggle or schedule change and let the supervisor
 route it to the adaptation agent or the explainer), **Log workout**, **History**
 and **Profile**. Seven demo athletes are seeded automatically on first start.
 The site's theme lives in `.streamlit/config.toml` and `ui/styles.py`; pages are
 in `ui/views/`.
 
-### 5. CLI usage
+### CLI usage
 
 ```bash
 python main.py --user-id ameya --action plan     # generate weekly plan
@@ -121,7 +128,7 @@ python main.py --user-id ameya --action log      # log a workout
 python main.py --user-id ameya --action history  # view history
 ```
 
-### 6. Run tests
+### Run tests
 
 ```bash
 pip install -r requirements-dev.txt
@@ -139,7 +146,7 @@ on Python 3.11, 3.12 and 3.13, the offline critic and routing golden-set checks,
 builds the FAISS index from the paper corpus and runs the retrieval tests, and a
 Docker smoke test that builds the image and waits for the app's health check.
 
-### 7. Deploy (CD)
+### Deploy (CD)
 
 Every push to `main` that passes all of the checks above is published by the
 `deploy` job to the **`deploy` branch**: a single snapshot commit of the code
@@ -175,7 +182,7 @@ The same app also runs as a container:
 
 ```bash
 docker build -t adaptive-coach .
-docker run -p 7860:7860 --env-file .env adaptive-coach   # http://localhost:7860
+docker run --rm --name adaptive-coach -p 7860:7860 --env-file .env adaptive-coach   # http://localhost:7860
 ```
 
 ---

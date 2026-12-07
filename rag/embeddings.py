@@ -26,10 +26,18 @@ The index is embedding-specific: vectors from different models are not
 comparable, so changing this requires re-running `python -m rag.ingest`.
 """
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Keep the downloaded embedding model inside this project rather than the
+# machine-wide temp dir. CI and the Docker image set the variable themselves.
+os.environ.setdefault(
+    "FASTEMBED_CACHE_PATH",
+    str(Path(__file__).resolve().parent.parent / ".cache" / "fastembed"),
+)
 
 DEFAULT_LOCAL_MODEL = "BAAI/bge-base-en-v1.5"
 DEFAULT_OPENAI_MODEL = "text-embedding-3-small"

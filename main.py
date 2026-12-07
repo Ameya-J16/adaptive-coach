@@ -131,8 +131,8 @@ def run_history(user_id: str) -> None:
 
 def _load_profile(user_id: str) -> dict:
     """Load user profile from data/profiles/{user_id}.json or return defaults."""
-    from pathlib import Path
-    profile_path = Path("data") / "profiles" / f"{user_id}.json"
+    from config.paths import PROFILES_DIR
+    profile_path = PROFILES_DIR / f"{user_id}.json"
     if profile_path.exists():
         with open(profile_path) as f:
             return json.load(f)
