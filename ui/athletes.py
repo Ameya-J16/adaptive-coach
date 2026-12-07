@@ -153,6 +153,6 @@ def data_id(key: str) -> str:
     from memory.workout_store import DATA_DIR as WORKOUTS_DIR
 
     _copy_if_missing(WORKOUTS_DIR / f"{key}.json", WORKOUTS_DIR / f"{private}.json")
-    profiles = Path("data") / "profiles"  # same location main._load_profile reads
+    from config.paths import PROFILES_DIR as profiles  # where main._load_profile reads
     _copy_if_missing(profiles / f"{key}.json", profiles / f"{private}.json")
     return private

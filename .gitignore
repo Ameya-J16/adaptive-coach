@@ -50,3 +50,6 @@ generate_interview_pdf.py
 
 # Streamlit secrets (API keys) — never commit
 .streamlit/secrets.toml
+
+# Local model cache (run.sh / rag/embeddings.py)
+.cache/

@@ -1,9 +1,9 @@
 """Athlete profile."""
 import json
-from pathlib import Path
 
 import streamlit as st
 
+from config.paths import PROFILES_DIR
 from ui import athletes
 from ui.components import footer, page_head
 
@@ -16,7 +16,7 @@ def render() -> None:
         key = athletes.athlete_picker("profile")
         user_id = athletes.data_id(key)
 
-    profile_path = Path("data") / "profiles" / f"{user_id}.json"
+    profile_path = PROFILES_DIR / f"{user_id}.json"
     profile_path.parent.mkdir(parents=True, exist_ok=True)
 
     existing = {}
