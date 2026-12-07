@@ -17,6 +17,13 @@ headingFontWeights = [700, 600, 600, 600, 600, 600]
 chartCategoricalColors = ["#C8F135", "#7CC4FF", "#FF8A5B", "#B79CFF", "#3DDC97"]
 dataframeHeaderBackgroundColor = "#161C25"
 
+[server]
+# Local runs use 8502 so AdaptiveCoach never collides with another Streamlit
+# app on the default 8501. The CI deploy job removes this line from the
+# published copy: Streamlit Community Cloud health-checks 8501 and will not
+# boot an app configured for another port. Docker passes its own port (7860).
+port = 8502
+
 [client]
 toolbarMode = "minimal"
 

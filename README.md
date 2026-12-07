@@ -106,7 +106,8 @@ python -m rag.ingest
 streamlit run app.py
 ```
 
-Opens at http://localhost:8501 with five pages: **Home**, **Coach** (generate a
+Opens at **http://localhost:8502** (not Streamlit's default 8501, so it never
+clashes with another Streamlit app on your machine) with five pages: **Home**, **Coach** (generate a
 week, or tell the coach about a niggle or schedule change and let the supervisor
 route it to the adaptation agent or the explainer), **Log workout**, **History**
 and **Profile**. Seven demo athletes are seeded automatically on first start.
